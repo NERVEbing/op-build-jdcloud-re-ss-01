@@ -1,0 +1,25 @@
+# Build options shared by every profile. Target selection symbols are
+# generated from base.toml; feature-owned packages are controlled only by the
+# profile's feature list. Neither may appear in any seed.
+
+CONFIG_DEVEL=y
+CONFIG_CCACHE=y
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+
+CONFIG_PACKAGE_luci=y
+CONFIG_LUCI_LANG_zh_Hans=y
+CONFIG_PACKAGE_zoneinfo-asia=y
+CONFIG_PACKAGE_default-settings=y
+CONFIG_PACKAGE_default-settings-chn=y
+
+# Use the existing RE-SS-01 NSS firmware version.
+CONFIG_NSS_FIRMWARE_VERSION_12_5=y
+
+# The RE-SS-01 has no PCIe radio. LibWrt selects the PCI driver by default.
+# CONFIG_PACKAGE_kmod-ath11k-pci is not set
+# CONFIG_PACKAGE_ath11k-firmware-qcn9074 is not set
+
+# Keep these build feeds out of the firmware package sources.
+# CONFIG_FEED_nss_packages is not set
+# CONFIG_FEED_sqm_scripts_nss is not set
+# CONFIG_FEED_video is not set

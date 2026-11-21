@@ -1,0 +1,2 @@
+description = "常用命令行与网络诊断工具"
+packages = ["bash", "curl", "lsof", "htop", "iperf3"]
