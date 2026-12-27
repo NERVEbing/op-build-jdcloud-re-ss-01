@@ -9,7 +9,7 @@
 
 # Features not listed here are disabled, including LibWrt's default wifi packages.
 features = [
-    "nikki", "tools", "watchcat", "wolultra", "zerotier", "zram",
+    "nikki", "tools", "watchcat", "wol", "zerotier", "zram",
     # "pppoe", "ssh-lan", "wifi",
 ]
 
@@ -50,6 +50,9 @@ lan_ip = "192.168.1.1"
 # [pppoe]
 # username = "account"
 # password = "password"
+
+# [watchcat]
+# pinghosts = ["223.5.5.5", "119.29.29.29"]  # defaults to ["8.8.8.8"]
 
 # [zerotier]
 # networks = ["0123456789abcdef"]

@@ -1,0 +1,2 @@
+description = "网络唤醒（luci-app-wol）"
+packages = ["luci-app-wol"]

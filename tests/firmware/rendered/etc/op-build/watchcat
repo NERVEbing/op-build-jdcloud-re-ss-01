@@ -1,0 +1,3 @@
+config watchcat 'main'
+	list pinghosts '223.5.5.5'
+	list pinghosts '119.29.29.29'

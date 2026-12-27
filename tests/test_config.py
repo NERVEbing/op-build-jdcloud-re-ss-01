@@ -24,7 +24,9 @@ class ConfigTests(unittest.TestCase):
         root = make_root(self, None)
         shutil.copytree(REPO / "examples/profile", root / "profiles/example")
         resolved = config.resolve(root, "example")
-        self.assertEqual(resolved.enabled, ["nikki", "tools", "watchcat", "wolultra", "zerotier", "zram"])
+        self.assertEqual(resolved.enabled, ["nikki", "tools", "watchcat", "wol", "zerotier", "zram"])
+        self.assertEqual(resolved.params["watchcat"], {"pinghosts": ["8.8.8.8"]})
+        self.assertEqual(resolved.requested["PACKAGE_luci-app-wol"], "y")
         self.assertEqual(resolved.requested["PACKAGE_ipq-wifi-jdcloud_re-ss-01"], "n")
 
     def test_feature_selection_controls_owned_packages(self):
@@ -75,10 +77,23 @@ class ConfigTests(unittest.TestCase):
             ('features = ["nikki"]\n[nikki]\nx = 1\n', "feature nikki has no parameters"),
             ('features = ["wifi"]\n[wifi]\ncolour = "red"\n', r"wifi: unknown key\(s\): colour"),
             ('features = ["wifi"]\n[wifi]\nradios.radio0 = { channel = "149" }\n', "must be an integer"),
+            ('features = ["watchcat"]\n[watchcat]\npinghosts = []\n', "at least 1 items"),
+            ('features = ["watchcat"]\n[watchcat]\npinghosts = ["223.5.5.5 119.29.29.29"]\n', "watchcat.pinghosts\\[0\\]: must match"),
+            ('features = ["watchcat"]\n[watchcat]\npinghosts = ["-c"]\n', "watchcat.pinghosts\\[0\\]: must match"),
             ('features = []\n[source]\ncommit = "abc"\n', "source.commit: must match"),
         ):
             with self.subTest(profile=profile):
                 self.assert_rejected(profile, message)
+
+    def test_watchcat_pinghosts_default_and_custom(self):
+        default = self.resolve('features = ["watchcat"]\n')
+        self.assertEqual(default.params["watchcat"], {"pinghosts": ["8.8.8.8"]})
+        custom = self.resolve(
+            'features = ["watchcat"]\n[watchcat]\n'
+            'pinghosts = ["223.5.5.5", "119.29.29.29", "dns.alidns.com", "2400:3200::1"]\n'
+        )
+        self.assertEqual(custom.params["watchcat"]["pinghosts"],
+                         ["223.5.5.5", "119.29.29.29", "dns.alidns.com", "2400:3200::1"])
 
     def test_disabled_feature_parameters_are_ignored_with_warning(self):
         resolved = self.resolve('features = []\n[pppoe]\nusername = "u"\n')

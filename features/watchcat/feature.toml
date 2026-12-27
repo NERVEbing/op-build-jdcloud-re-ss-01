@@ -1,2 +1,11 @@
 description = "网络看门狗（luci-app-watchcat）"
 packages = ["luci-app-watchcat"]
+
+[params.pinghosts]
+type = "list"
+default = ["8.8.8.8"]
+min = 1
+
+[params.pinghosts.items]
+type = "string"
+pattern = "[A-Za-z0-9][A-Za-z0-9.:-]{0,252}"

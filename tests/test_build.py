@@ -162,15 +162,19 @@ class BuildTests(unittest.TestCase):
         self.assertTrue((self.ws.meta / "profile").is_file())
 
     def test_feature_sources_must_come_from_the_feature(self):
-        write(self.root / "profiles/demo/profile.toml", 'features = ["nikki", "wolultra"]\n')
+        write(self.root / "features/extpkg/feature.toml",
+              'description = "external package"\npackages = ["luci-app-extpkg"]\n\n'
+              '[source]\ntype = "package"\nurl = "https://example.invalid/ext.git"\n'
+              'ref = "main"\nsubdir = "luci-app-extpkg"\n')
+        write(self.root / "profiles/demo/profile.toml", 'features = ["nikki", "extpkg"]\n')
         resolved = self.resolve()
         info = write(self.src / "tmp/.packageinfo",
                      "Source-Makefile: package/feeds/nikki/luci-app-nikki/Makefile\nPackage: luci-app-nikki\n"
-                     "Source-Makefile: package/luci-app-wolultra/Makefile\nPackage: luci-app-wolultra\n")
+                     "Source-Makefile: package/luci-app-extpkg/Makefile\nPackage: luci-app-extpkg\n")
         build.verify_feature_sources(resolved, self.ws)
         with info.open("a") as stream:
-            stream.write("Source-Makefile: package/feeds/luci/luci-app-wolultra/Makefile\nPackage: luci-app-wolultra\n")
-        with self.assertRaisesRegex(OpError, "also provided by package/feeds/luci/luci-app-wolultra"):
+            stream.write("Source-Makefile: package/feeds/luci/luci-app-extpkg/Makefile\nPackage: luci-app-extpkg\n")
+        with self.assertRaisesRegex(OpError, "also provided by package/feeds/luci/luci-app-extpkg"):
             build.verify_feature_sources(resolved, self.ws)
         info.write_text("")
         with self.assertRaisesRegex(OpError, "not found in tmp/.packageinfo"):

@@ -4,11 +4,13 @@
 
 REPO=/repo
 FIXTURES=$REPO/tests/firmware
-CONFIGS='network firewall dhcp wireless dropbear zerotier'
+CONFIGS='network firewall dhcp wireless dropbear zerotier watchcat'
 CLEANUP=base/files/etc/uci-defaults/45-op-cleanup
 WIFI=features/wifi/files/etc/uci-defaults/50-op-wifi
+WATCHCAT=features/watchcat/files/etc/uci-defaults/85-op-watchcat
 ALL="$CLEANUP $WIFI features/pppoe/files/etc/uci-defaults/60-op-pppoe
-features/zerotier/files/etc/uci-defaults/70-op-zerotier features/ssh-lan/files/etc/uci-defaults/80-op-ssh-lan"
+features/zerotier/files/etc/uci-defaults/70-op-zerotier features/ssh-lan/files/etc/uci-defaults/80-op-ssh-lan
+$WATCHCAT"
 failures=0
 checks=0
 current=''
@@ -163,6 +165,8 @@ equals "zerotier enabled" "1 1" "$(get zerotier.global.enabled) $(get zerotier.z
 check "zerotier service enabled" grep -qx enable /tmp/zerotier.calls
 equals "dropbear" "main lan on" "$(names dropbear) $(get dropbear.main.Interface) $(get dropbear.main.PasswordAuth)"
 equals "dropbear direct binding removed" "" "$(get dropbear.main.DirectInterface)"
+equals "watchcat pinghosts" "223.5.5.5 119.29.29.29" "$(get 'watchcat.@watchcat[0].pinghosts')"
+equals "watchcat defaults preserved" "6h ping_reboot 30" "$(get 'watchcat.@watchcat[0].period') $(get 'watchcat.@watchcat[0].mode') $(get 'watchcat.@watchcat[0].forcedelay')"
 
 begin "upgrades that keep settings reapply the same configuration"
 snapshot
@@ -235,6 +239,15 @@ stage $CLEANUP $WIFI
 apply_defaults
 equals "wifi script kept for the next boot" "50-op-wifi" "$(pending)"
 check "configuration unchanged" unchanged
+
+begin "watchcat creates default section when config is empty"
+reset_config
+: > /etc/config/watchcat
+stage $WATCHCAT
+apply_defaults
+equals "watchcat script succeeded" "" "$(pending)"
+equals "watchcat pinghosts recreated" "223.5.5.5 119.29.29.29" "$(get 'watchcat.@watchcat[0].pinghosts')"
+equals "watchcat defaults recreated" "6h ping_reboot 30" "$(get 'watchcat.@watchcat[0].period') $(get 'watchcat.@watchcat[0].mode') $(get 'watchcat.@watchcat[0].forcedelay')"
 
 begin "a failure after changes started rolls everything back"
 reset_config

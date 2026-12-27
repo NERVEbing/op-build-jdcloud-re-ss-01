@@ -67,6 +67,12 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(render.render_params("zerotier", resolved.catalog["zerotier"].params,
                                               params["zerotier"]),
                          "config zerotier 'main'\n\tlist networks '0123456789abcdef'\n")
+        watchcat = self.resolve('features = ["watchcat"]\n[watchcat]\n'
+                                'pinghosts = ["223.5.5.5", "119.29.29.29"]\n')
+        self.assertEqual(render.render_params("watchcat", watchcat.catalog["watchcat"].params,
+                                              watchcat.params["watchcat"]),
+                         "config watchcat 'main'\n\tlist pinghosts '223.5.5.5'\n"
+                         "\tlist pinghosts '119.29.29.29'\n")
 
     def test_map_entries_cannot_collide_with_other_sections(self):
         resolved = self.resolve('features = ["wifi"]\n[wifi]\n'
